@@ -95,7 +95,7 @@
       display: flex;
       justify-content: flex-end;
       align-items: center;
-      padding: 40px 7vw 40px 40px;
+      padding: 32px 7vw 32px 40px;
     }
 
     .clock-panel {
@@ -104,7 +104,35 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 20px;
+      gap: 16px;
+    }
+
+    /* Light backing badge behind logo so dark blue artwork stays legible without editing the image */
+    .logo-badge {
+      width: clamp(92px, 11vw, 128px);
+      height: clamp(92px, 11vw, 128px);
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(255, 250, 232, 0.96) 0%,
+        rgba(248, 239, 206, 0.92) 72%,
+        rgba(245, 208, 97, 0.88) 100%
+      );
+      border: 2px solid rgba(245, 208, 97, 0.9);
+      box-shadow:
+        0 0 22px rgba(245, 208, 97, 0.4),
+        inset 0 0 10px rgba(212, 175, 55, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    .church-logo {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
     }
 
     /* Seamless animated royal gold shimmer text */
@@ -144,7 +172,7 @@
 
     .headline {
       font-family: "Cinzel", Georgia, serif;
-      font-size: clamp(1.9rem, 3.6vw, 3.2rem);
+      font-size: clamp(1.8rem, 3.4vw, 3rem);
       font-weight: 700;
       letter-spacing: 0.06em;
       line-height: 1.18;
@@ -152,13 +180,13 @@
     }
 
     .target-date {
-      font-size: clamp(1rem, 1.4vw, 1.25rem);
+      font-size: clamp(0.95rem, 1.35vw, 1.2rem);
       font-weight: 600;
       letter-spacing: 0.26em;
       text-transform: uppercase;
       color: #f5df98;
       opacity: 0.92;
-      margin-top: -10px;
+      margin-top: -8px;
     }
 
     /* Digital countdown clock */
@@ -167,7 +195,7 @@
       align-items: baseline;
       justify-content: center;
       gap: clamp(8px, 1.4vw, 18px);
-      margin-top: 8px;
+      margin-top: 4px;
       font-variant-numeric: tabular-nums;
     }
 
@@ -179,7 +207,7 @@
     }
 
     .time-value {
-      font-size: clamp(2.4rem, 5.2vw, 4.6rem);
+      font-size: clamp(2.3rem, 5vw, 4.4rem);
       font-weight: 800;
       line-height: 1;
       letter-spacing: 0.03em;
@@ -210,7 +238,7 @@
         rgba(245, 208, 97, 0.7) 50%,
         transparent 100%
       );
-      margin: 6px 0;
+      margin: 4px 0;
     }
 
     /* Current Central Time readout below countdown */
@@ -244,35 +272,31 @@
       color: rgba(245, 223, 152, 0.8);
     }
 
-    /* Subtle controls in bottom-right corner */
-    .controls {
+    /* Small sound icon button in bottom-right corner */
+    .sound-btn {
       position: fixed;
-      right: 32px;
-      bottom: 30px;
+      right: 34px;
+      bottom: 32px;
       z-index: 30;
+      width: 38px;
+      height: 38px;
       display: flex;
-      gap: 10px;
-    }
-
-    .ctrl-btn {
+      align-items: center;
+      justify-content: center;
       background: rgba(10, 10, 10, 0.78);
       border: 1px solid rgba(212, 175, 55, 0.65);
       color: #f5df98;
-      padding: 8px 14px;
-      font-family: "Plus Jakarta Sans", sans-serif;
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
+      font-size: 1rem;
+      line-height: 1;
       cursor: pointer;
-      border-radius: 3px;
+      border-radius: 50%;
       transition: all 0.2s ease;
     }
 
-    .ctrl-btn:hover {
+    .sound-btn:hover {
       background: rgba(212, 175, 55, 0.22);
       border-color: #fff5cc;
-      color: #fff5cc;
+      transform: scale(1.06);
     }
 
     @media (max-width: 900px) {
@@ -286,9 +310,8 @@
       .clock-panel {
         width: 100%;
       }
-      .controls {
-        right: 50%;
-        transform: translateX(50%);
+      .sound-btn {
+        right: 28px;
         bottom: 28px;
       }
     }
@@ -314,6 +337,15 @@
   <!-- Main Content -->
   <main class="content">
     <section class="clock-panel">
+      <div class="logo-badge">
+        <img
+          src="TC_newlogo_trans_color.png"
+          alt="Tensae Church Logo"
+          class="church-logo"
+          onerror="this.parentElement.style.display='none';"
+        />
+      </div>
+
       <h1 id="headline" class="headline animated-gold">Countdown to the New Year</h1>
       <div id="targetDate" class="target-date">January 1, 2027</div>
 
@@ -349,11 +381,8 @@
     </section>
   </main>
 
-  <!-- Controls -->
-  <div class="controls">
-    <button id="soundToggle" class="ctrl-btn" type="button">Sound On</button>
-    <button id="previewToggle" class="ctrl-btn" type="button">Preview Midnight</button>
-  </div>
+  <!-- Sound Icon Toggle -->
+  <button id="soundToggle" class="sound-btn" type="button" aria-label="Toggle Sound" title="Toggle Sound">🔊</button>
 
   <!-- Audio Elements -->
   <audio id="singleFireworkAudio" src="firework_single.mp3" preload="auto"></audio>
@@ -377,21 +406,15 @@
     const currentTimeEl = document.getElementById("currentTime");
     const currentDateEl = document.getElementById("currentDate");
     const soundToggleBtn = document.getElementById("soundToggle");
-    const previewToggleBtn = document.getElementById("previewToggle");
 
     // Audio references (Sound starts ON by default)
     const singleAudio = document.getElementById("singleFireworkAudio");
     const finaleAudio = document.getElementById("finaleFireworksAudio");
     let soundEnabled = true;
-    let previewMode = false;
-    let previewStartRealMs = 0;
 
     const pad = (n) => String(Math.floor(Math.max(0, n))).padStart(2, "0");
 
     function getEffectiveNowMs() {
-      if (previewMode) {
-        return TARGET_MIDNIGHT_UTC + (Date.now() - previewStartRealMs);
-      }
       return Date.now();
     }
 
@@ -491,7 +514,7 @@
 
     soundToggleBtn.addEventListener("click", () => {
       soundEnabled = !soundEnabled;
-      soundToggleBtn.textContent = soundEnabled ? "Sound On" : "Sound Off";
+      soundToggleBtn.textContent = soundEnabled ? "🔊" : "🔇";
 
       if (soundEnabled) {
         attemptInitialAudioStart();
@@ -501,22 +524,6 @@
         finaleAudio.pause();
         finaleAudio.currentTime = 0;
       }
-    });
-
-    previewToggleBtn.addEventListener("click", () => {
-      previewMode = !previewMode;
-      if (previewMode) {
-        previewStartRealMs = Date.now();
-        previewToggleBtn.textContent = "Reset to Live";
-        for (let i = 0; i < 4; i++) {
-          setTimeout(() => spawnFinaleFirework(), i * 350);
-        }
-      } else {
-        previewToggleBtn.textContent = "Preview Midnight";
-        finaleAudio.pause();
-        finaleAudio.currentTime = 0;
-      }
-      updateClocks();
     });
 
     // =========================================================
