@@ -109,8 +109,8 @@
 
     /* Light backing badge behind logo so dark blue artwork stays legible without editing the image */
     .logo-badge {
-      width: clamp(92px, 11vw, 128px);
-      height: clamp(92px, 11vw, 128px);
+      width: clamp(96px, 11.2vw, 132px);
+      height: clamp(96px, 11.2vw, 132px);
       border-radius: 50%;
       background: radial-gradient(
         circle,
@@ -125,12 +125,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 8px;
+      padding: 15px;
     }
 
     .church-logo {
-      width: 100%;
-      height: 100%;
+      width: 76%;
+      height: 76%;
       object-fit: contain;
       display: block;
     }
@@ -384,8 +384,7 @@
   <!-- Sound Icon Toggle -->
   <button id="soundToggle" class="sound-btn" type="button" aria-label="Toggle Sound" title="Toggle Sound">🔊</button>
 
-  <!-- Audio Elements -->
-  <audio id="singleFireworkAudio" src="firework_single.mp3" preload="auto"></audio>
+  <!-- Post-Midnight Finale Audio Element -->
   <audio id="finaleFireworksAudio" src="fireworks_finale.mp3" preload="auto" loop></audio>
 
   <script>
@@ -407,8 +406,7 @@
     const currentDateEl = document.getElementById("currentDate");
     const soundToggleBtn = document.getElementById("soundToggle");
 
-    // Audio references (Sound starts ON by default)
-    const singleAudio = document.getElementById("singleFireworkAudio");
+    // Post-midnight finale audio reference (Sound starts ON by default)
     const finaleAudio = document.getElementById("finaleFireworksAudio");
     let soundEnabled = true;
 
@@ -494,7 +492,6 @@
 
     function attemptInitialAudioStart() {
       if (!soundEnabled) return;
-      singleAudio.load();
       finaleAudio.load();
       if (isFinaleAudioPeriod(getEffectiveNowMs())) {
         finaleAudio.play().catch(() => {});
@@ -519,21 +516,13 @@
       if (soundEnabled) {
         attemptInitialAudioStart();
       } else {
-        singleAudio.pause();
-        singleAudio.currentTime = 0;
         finaleAudio.pause();
         finaleAudio.currentTime = 0;
       }
     });
 
     // =========================================================
-    // FIREWORKS ENGINE
-    // Calibrated for firework_single.mp3:
-    //   0:00 - 0:01: silent (skipped via currentTime = 1.0)
-    //   0:01 - 0:04: 3000ms rising whistle
-    //   0:04 - 0:05: 1000ms silent pause at apex
-    //   0:05 - 0:06: explosion
-    //   0:06+:       silent (audio stopped at >= 6.5s)
+    // FIREWORKS ENGINE (Silent prelude, finale audio post-midnight)
     // =========================================================
     const canvas = document.getElementById("fireworksCanvas");
     const ctx = canvas.getContext("2d");
@@ -553,22 +542,6 @@
       ["#FFFFFF", "#FFE89E", "#F5C542", "#E69500"],
       ["#FFF5CC", "#FDE08D", "#C89B2B", "#FFDA6A"],
     ];
-
-    function playSingleFireworkAudio() {
-      if (!soundEnabled) return;
-      try {
-        singleAudio.pause();
-        singleAudio.currentTime = 1.0;
-        singleAudio.play().catch(() => {});
-      } catch (e) {}
-    }
-
-    singleAudio.addEventListener("timeupdate", () => {
-      if (singleAudio.currentTime >= 6.5) {
-        singleAudio.pause();
-        singleAudio.currentTime = 1.0;
-      }
-    });
 
     function createExplosion(x, y, sizeScale = 1) {
       const palette = GOLD_PALETTES[Math.floor(Math.random() * GOLD_PALETTES.length)];
@@ -619,8 +592,6 @@
         sizeScale: 1.15,
         trail: [],
       });
-
-      playSingleFireworkAudio();
     }
 
     function spawnFinaleFirework() {
