@@ -27,14 +27,14 @@
       color: #f5d061;
     }
 
-    /* Full-screen background image */
+    /* Full-screen background image framed inside the inner gold border */
     .bg-image {
       position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+      inset: 23px;
+      width: calc(100% - 46px);
+      height: calc(100% - 46px);
       object-fit: cover;
-      object-position: left center;
+      object-position: left bottom;
       z-index: 1;
       pointer-events: none;
     }
@@ -42,13 +42,15 @@
     /* Subtle dark vignette on the right side for crisp text readability */
     .bg-overlay {
       position: fixed;
-      inset: 0;
+      inset: 23px;
+      width: calc(100% - 46px);
+      height: calc(100% - 46px);
       background: linear-gradient(
         90deg,
         rgba(5, 5, 5, 0) 0%,
-        rgba(5, 5, 5, 0.15) 40%,
-        rgba(5, 5, 5, 0.65) 62%,
-        rgba(5, 5, 5, 0.85) 100%
+        rgba(5, 5, 5, 0.15) 42%,
+        rgba(5, 5, 5, 0.68) 63%,
+        rgba(5, 5, 5, 0.88) 100%
       );
       z-index: 2;
       pointer-events: none;
@@ -350,7 +352,7 @@
 
   <!-- Controls -->
   <div class="controls">
-    <button id="soundToggle" class="ctrl-btn" type="button">Sound Off</button>
+    <button id="soundToggle" class="ctrl-btn" type="button">Sound On</button>
     <button id="previewToggle" class="ctrl-btn" type="button">Preview Midnight</button>
   </div>
 
@@ -378,10 +380,10 @@
     const soundToggleBtn = document.getElementById("soundToggle");
     const previewToggleBtn = document.getElementById("previewToggle");
 
-    // Audio references
+    // Audio references (Sound starts ON by default)
     const singleAudio = document.getElementById("singleFireworkAudio");
     const finaleAudio = document.getElementById("finaleFireworksAudio");
-    let soundEnabled = false;
+    let soundEnabled = true;
     let previewMode = false;
     let previewStartRealMs = 0;
 
@@ -470,18 +472,34 @@
       }
     }
 
+    function attemptInitialAudioStart() {
+      if (!soundEnabled) return;
+      singleAudio.load();
+      finaleAudio.load();
+      if (isFinaleAudioPeriod(getEffectiveNowMs())) {
+        finaleAudio.play().catch(() => {});
+      }
+    }
+
+    // Unlock audio on first pointer/key interaction if browser autoplay policy delayed it
+    function unlockAudioOnce() {
+      if (!soundEnabled) return;
+      if (isFinaleAudioPeriod(getEffectiveNowMs()) && finaleAudio.paused) {
+        finaleAudio.play().catch(() => {});
+      }
+      window.removeEventListener("pointerdown", unlockAudioOnce);
+      window.removeEventListener("keydown", unlockAudioOnce);
+    }
+    window.addEventListener("pointerdown", unlockAudioOnce);
+    window.addEventListener("keydown", unlockAudioOnce);
+
     // Sound toggle
     soundToggleBtn.addEventListener("click", () => {
       soundEnabled = !soundEnabled;
       soundToggleBtn.textContent = soundEnabled ? "Sound On" : "Sound Off";
 
       if (soundEnabled) {
-        singleAudio.load();
-        finaleAudio.load();
-        const nowMs = getEffectiveNowMs();
-        if (isFinaleAudioPeriod(nowMs)) {
-          finaleAudio.play().catch(() => {});
-        }
+        attemptInitialAudioStart();
       } else {
         singleAudio.pause();
         singleAudio.currentTime = 0;
@@ -726,6 +744,7 @@
     }
 
     updateClocks();
+    attemptInitialAudioStart();
     setInterval(updateClocks, 250);
     requestAnimationFrame(animate);
   </script>
