@@ -107,22 +107,21 @@
       gap: 20px;
     }
 
-    /* Animated royal gold shimmer text */
+    /* Seamless animated royal gold shimmer text */
     .animated-gold {
       background: linear-gradient(
-        110deg,
+        90deg,
         #b88a1e 0%,
-        #f5d061 22%,
-        #fff5cc 42%,
-        #e8a838 62%,
-        #f5d061 82%,
+        #f5d061 25%,
+        #fff5cc 50%,
+        #f5d061 75%,
         #b88a1e 100%
       );
-      background-size: 240% auto;
+      background-size: 200% auto;
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: goldShimmer 5.5s linear infinite, goldGlow 3.6s ease-in-out infinite alternate;
+      animation: goldShimmer 6s linear infinite, goldGlow 3.6s ease-in-out infinite alternate;
     }
 
     @keyframes goldShimmer {
@@ -130,7 +129,7 @@
         background-position: 0% center;
       }
       100% {
-        background-position: 240% center;
+        background-position: 200% center;
       }
     }
 
@@ -364,8 +363,8 @@
     // Target: New Year's Midnight 2027 Central Time (CST = UTC-6)
     const TIMEZONE = "America/Chicago";
     const TARGET_YEAR = 2027;
-    const TARGET_MIDNIGHT_UTC = Date.UTC(TARGET_YEAR, 0, 1, 6, 0, 0); // Jan 1, 2027 00:00:00 CST
-    const RESET_JAN2_UTC = Date.UTC(TARGET_YEAR, 0, 2, 6, 0, 0); // Jan 2, 2027 00:00:00 CST
+    const TARGET_MIDNIGHT_UTC = Date.UTC(TARGET_YEAR, 0, 1, 6, 0, 0);
+    const RESET_JAN2_UTC = Date.UTC(TARGET_YEAR, 0, 2, 6, 0, 0);
     const ONE_HOUR_MS = 60 * 60 * 1000;
 
     // UI references
@@ -425,7 +424,6 @@
       const nowMs = getEffectiveNowMs();
       const nowDate = new Date(nowMs);
 
-      // Current Central Time always ticks forward
       currentTimeEl.textContent = `${ctTimeFormatter.format(nowDate)} CT`;
       currentDateEl.textContent = ctDateFormatter.format(nowDate);
 
@@ -459,7 +457,6 @@
         secondsEl.textContent = pad(s);
       }
 
-      // Sync finale looping audio during the 12:00 AM - 1:00 AM window
       if (soundEnabled && isFinaleAudioPeriod(nowMs)) {
         if (finaleAudio.paused) {
           finaleAudio.play().catch(() => {});
@@ -481,7 +478,6 @@
       }
     }
 
-    // Unlock audio on first pointer/key interaction if browser autoplay policy delayed it
     function unlockAudioOnce() {
       if (!soundEnabled) return;
       if (isFinaleAudioPeriod(getEffectiveNowMs()) && finaleAudio.paused) {
@@ -493,7 +489,6 @@
     window.addEventListener("pointerdown", unlockAudioOnce);
     window.addEventListener("keydown", unlockAudioOnce);
 
-    // Sound toggle
     soundToggleBtn.addEventListener("click", () => {
       soundEnabled = !soundEnabled;
       soundToggleBtn.textContent = soundEnabled ? "Sound On" : "Sound Off";
@@ -508,7 +503,6 @@
       }
     });
 
-    // Preview Midnight toggle
     previewToggleBtn.addEventListener("click", () => {
       previewMode = !previewMode;
       if (previewMode) {
