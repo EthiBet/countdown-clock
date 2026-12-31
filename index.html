@@ -466,7 +466,7 @@
         targetDateEl.textContent = `January 1, ${displayYear}`;
 
         const diff = Math.max(0, targetMs - nowMs);
-        const totalSeconds = Math.floor(diff / 1000);
+        const totalSeconds = Math.ceil(diff / 1000);
         const d = Math.floor(totalSeconds / 86400);
         const h = Math.floor((totalSeconds % 86400) / 3600);
         const m = Math.floor((totalSeconds % 3600) / 60);
