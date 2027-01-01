@@ -30,8 +30,9 @@
     /* Full-screen background image framed inside the inner gold border */
     .bg-image {
       position: fixed;
-      inset: 23px;
-      width: calc(100% - 46px);
+      top: 23px;
+      left: calc(23px + 4vw); /* Shifts the image right into the open space */
+      width: calc(100% - 46px - 4vw);
       height: calc(100% - 46px);
       object-fit: cover;
       object-position: left bottom;
